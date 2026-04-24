@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Prescription</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card p-4 shadow-sm">
+        <h3>Add Prescription</h3>
+
+        <p><strong>Patient:</strong> {{ appointment.patient.user.username }}</p>
+        <p><strong>Date:</strong> {{ appointment.date }}</p>
+        <p><strong>Time:</strong> {{ appointment.time }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <textarea name="description" class="form-control" rows="4" placeholder="Write prescription..." required></textarea>
+            </div>
+
+            <button class="btn btn-success">Submit</button>
+            <a href="{% url 'doctor_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -43,10 +43,15 @@
                         <a href="{% url 'approve_doctor' doc.user.id %}" class="btn btn-success btn-sm">
                             Approve
                         </a>
-                        {% else %}
-                        -
                         {% endif %}
+
+                        <!--  DELETE BUTTON -->
+                        <a href="{% url 'delete_doctor' doc.user.id %}" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Are you sure you want to remove this doctor?')">
+                            Delete
+                        </a>
                     </td>
+
                 </tr>
                 {% endfor %}
             </table>

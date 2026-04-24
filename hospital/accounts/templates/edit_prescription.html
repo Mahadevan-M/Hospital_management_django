@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Prescription</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #eef2f7, #e3ebf6);
+        }
+
+        .card {
+            border-radius: 18px;
+        }
+
+        .header {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            resize: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4">
+
+                    <!-- HEADER -->
+                    <h4 class="text-center mb-3 text-primary header">
+                        ✏️ Edit Prescription
+                    </h4>
+
+                    <p class="text-center text-muted mb-4">
+                        Update patient medication details
+                    </p>
+
+                    <!-- FORM -->
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Prescription Description
+                            </label>
+
+                            <textarea 
+                                name="description" 
+                                class="form-control"
+                                rows="5"
+                                placeholder="Enter prescription details..."
+                                required>{{ prescription.description }}</textarea>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex justify-content-between">
+
+                            <a href="{% url 'doctor_dashboard' %}" 
+                               class="btn btn-outline-secondary">
+                                ← Back
+                            </a>
+
+                            <button type="submit" 
+                                    class="btn btn-primary px-4">
+                                Update
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- EXTRA INFO -->
+            <p class="text-center text-muted mt-3" style="font-size: 14px;">
+                Changes will be saved instantly for the patient
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
