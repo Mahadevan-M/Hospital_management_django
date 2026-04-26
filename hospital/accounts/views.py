@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from .models import CustomUser, Doctor, Patient
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import cache_control
 from django.contrib.auth import logout
 from .models import Appointment, Prescription
 from .models import Patient, Doctor, Appointment, Prescription
@@ -44,9 +45,16 @@ def user_login(request):
         )
 
         if user:
+
+            # 🚨 BLOCK UNAPPROVED DOCTOR
+            if user.role == 'doctor' and not user.is_approved:
+                return render(request, 'login.html', {
+                    'error': 'Waiting for admin approval...'
+                })
+
             login(request, user)
 
-            # SUPERUSER SUPPORT
+            # ROLE BASED REDIRECT
             if user.is_superuser or user.role == 'admin':
                 return redirect('admin_dashboard')
 
@@ -57,12 +65,15 @@ def user_login(request):
                 return redirect('patient_dashboard')
 
         else:
-            return render(request, 'login.html', {'error': 'Invalid credentials'})
+            return render(request, 'login.html', {
+                'error': 'Invalid credentials'
+            })
 
     return render(request, 'login.html')
 #admin
 
 @login_required
+@cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def admin_dashboard(request):
     if not (request.user.role == 'admin' or request.user.is_superuser):
         return redirect('login')
@@ -103,6 +114,7 @@ def delete_doctor(request, user_id):
 #docdashboard
 
 @login_required
+@cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def doctor_dashboard(request):
     if request.user.role != 'doctor':
         return redirect('login')
@@ -160,6 +172,7 @@ def edit_prescription(request, prescription_id):
 #patient dashboard
 
 @login_required
+@cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def patient_dashboard(request):
     if request.user.role != 'patient':
         return redirect('login')
@@ -176,11 +189,19 @@ def patient_dashboard(request):
 #select doc
 @login_required
 def select_doctor(request):
-    patient = Patient.objects.get(user=request.user)
-
     if request.method == 'POST':
-        doctor_id = request.POST['doctor']
-        patient.doctor_id = doctor_id
+        doctor_id = request.POST.get('doctor')
+
+        # 🚨 EMPTY CHECK
+        if not doctor_id:
+            from django.contrib import messages
+            messages.error(request, "Please select a doctor!")
+            return redirect('patient_dashboard')
+
+        doctor = Doctor.objects.get(id=doctor_id)
+
+        patient = Patient.objects.get(user=request.user)
+        patient.doctor = doctor
         patient.save()
 
     return redirect('patient_dashboard')
