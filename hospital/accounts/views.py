@@ -7,6 +7,8 @@ from django.contrib.auth import logout
 from .models import Appointment, Prescription
 from .models import Patient, Doctor, Appointment, Prescription
 from datetime import datetime, timedelta
+from django.contrib import messages
+from django.db import IntegrityError
 #register
 def register(request):
     if request.method == 'POST':
@@ -46,7 +48,7 @@ def user_login(request):
 
         if user:
 
-            # 🚨 BLOCK UNAPPROVED DOCTOR
+            #BLOCK UNAPPROVED DOCTOR
             if user.role == 'doctor' and not user.is_approved:
                 return render(request, 'login.html', {
                     'error': 'Waiting for admin approval...'
@@ -192,9 +194,8 @@ def select_doctor(request):
     if request.method == 'POST':
         doctor_id = request.POST.get('doctor')
 
-        # 🚨 EMPTY CHECK
+        # EMPTY CHECK
         if not doctor_id:
-            from django.contrib import messages
             messages.error(request, "Please select a doctor!")
             return redirect('patient_dashboard')
 
@@ -208,13 +209,10 @@ def select_doctor(request):
 
 #book appointment
 
-from django.contrib import messages
-
 @login_required
 def book_appointment(request):
     patient = Patient.objects.get(user=request.user)
 
-    #CHECK: doctor selected or not
     if not patient.doctor:
         messages.error(request, "Please select a doctor first!")
         return redirect('patient_dashboard')
@@ -223,26 +221,17 @@ def book_appointment(request):
         date = request.POST['date']
         time = request.POST['time']
 
-        #CHECK SLOT
-        exists = Appointment.objects.filter(
-            doctor=patient.doctor,
-            date=date,
-            time=time
-        ).exists()
+        try:
+            Appointment.objects.create(
+                patient=patient,
+                doctor=patient.doctor,
+                date=date,
+                time=time
+            )
+            messages.success(request, "Appointment booked successfully!")
 
-        if exists:
-            messages.error(request, "Slot unavailable! Please choose another time.")
-            return redirect('patient_dashboard')
-
-        #CREATE APPOINTMENT
-        Appointment.objects.create(
-            patient=patient,
-            doctor=patient.doctor,
-            date=date,
-            time=time
-        )
-
-        messages.success(request, "Appointment booked successfully!")
+        except IntegrityError:
+            messages.error(request, "Slot unavailable! Already booked.")
 
     return redirect('patient_dashboard')
 #payment

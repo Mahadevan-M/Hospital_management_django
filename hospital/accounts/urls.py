@@ -18,4 +18,5 @@ urlpatterns = [
     path('pay/<int:prescription_id>/', views.pay_prescription, name='pay'),
     path('view/<int:prescription_id>/', views.view_prescription, name='view_prescription'),
     path('edit-prescription/<int:prescription_id>/', views.edit_prescription, name='edit_prescription'),
+    path('accounts/login/', views.user_login),
 ]

@@ -52,6 +52,13 @@ class Appointment(models.Model):
         ),
         default='pending'
     )
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['doctor', 'date', 'time'],
+                name='unique_doctor_slot'
+            )
+        ]
 
     def __str__(self):
         return f"{self.patient} - {self.doctor}"
